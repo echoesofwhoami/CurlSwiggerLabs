@@ -4,13 +4,16 @@ import type { DiscordCtaProps as Props } from '@types'
 import Choose from '@components/Choose.astro'
 import '@styles/home/DiscordCta.css'
 
-const { compact, inviteUrl, body } = discordCta(Astro.props.compact)
+const { compact, inviteUrl, serverName, logo, body } = discordCta(Astro.props.compact)
 ---
 
 <aside class:list={['discord-cta', { compact }]}>
-  <div>
-    <h2>Talk through a lab</h2>
-    <p>{body}</p>
+  <div class="discord-cta__identity">
+    <img class="discord-cta__logo" src={logo} alt="" width="48" height="48" />
+    <div>
+      <h2>{serverName}</h2>
+      <p>{body}</p>
+    </div>
   </div>
   <Choose if={inviteUrl.length > 0}>
     <a slot="then" class="discord-link" href={inviteUrl} target="_blank" rel="noreferrer">

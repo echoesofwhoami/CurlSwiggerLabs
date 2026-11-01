@@ -122,9 +122,20 @@
 }
 
 .home-page .home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.65rem;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.home-page .home-link img {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
 }
 
 .home-page .intent {

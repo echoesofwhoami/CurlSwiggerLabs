@@ -23,7 +23,8 @@ const aboutHref = sitePath('about')
           <a class="home-button home-button--primary" href="#labs">Browse the labs</a>
           <a class="home-button" href={aboutHref}>Why curl?</a>
           <a class="home-link" href={siteConfig.discordInviteUrl || '#discord'}>
-            Ask on Discord
+            <img src={siteConfig.discordLogo} alt="" width="20" height="20" />
+            Join {siteConfig.discordServerName}
           </a>
         </div>
       </div>
@@ -64,7 +65,7 @@ const aboutHref = sitePath('about')
       </div>
     </section>
 
-    <section class="home-discord" id="discord" aria-label="Talk through a lab">
+    <section class="home-discord" id="discord" aria-label="Join WebPentester">
       <div class="home-shell">
         <DiscordCta />
       </div>

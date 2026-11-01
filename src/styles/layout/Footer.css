@@ -97,6 +97,20 @@
   margin-top: 0.65rem;
 }
 
+.site-footer .footer-discord-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.site-footer .footer-discord-link img {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+}
+
 .site-footer .footer-group a,
 .site-footer .footer-discord {
   color: var(--text-muted);

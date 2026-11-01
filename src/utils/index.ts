@@ -260,6 +260,8 @@ export function footerLinks() {
     resources,
     social,
     discordInvite: trimmedDiscordInvite(),
+    discordServerName: siteConfig.discordServerName,
+    discordLogo: siteConfig.discordLogo,
     discordHandle: siteConfig.discordHandle,
     year: new Date().getFullYear(),
   }
@@ -269,7 +271,9 @@ export function discordCta(compact?: boolean) {
   return {
     compact: compact ?? false,
     inviteUrl: trimmedDiscordInvite(),
-    body: `Bring questions, confusing HTTP, or requests for the next writeup. Find me on Discord as ${siteConfig.discordHandle}.`,
+    serverName: siteConfig.discordServerName,
+    logo: siteConfig.discordLogo,
+    body: `${siteConfig.discordServerName} is a web pentest academy, wider than these lab writeups. Bring questions about HTTP, web security, or whatever you are learning. Find me as ${siteConfig.discordHandle}.`,
   }
 }
 

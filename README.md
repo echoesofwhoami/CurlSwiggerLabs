@@ -16,4 +16,6 @@ At the end of the writeup, I'll explain the developer approach to mitigate these
 
 - https://portswigger.net/web-security/cross-site-scripting/content-security-policy/lab-very-strict-csp-with-dangling-markup-attack
 
-Do you want me to solve a specific lab? Reach out to me on discord @echoes_of_whoami
+- https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-bypassing-access-controls-using-email-address-parsing-discrepancies
+
+[WebPentester](https://discord.gg/reYpPRST5) is a web pentest academy, not only these labs. Find me there as @echoes_of_whoami.

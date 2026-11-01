@@ -7,7 +7,7 @@ import { footerLinks } from '@utils'
 import Choose from '@components/Choose.astro'
 import '@styles/layout/Footer.css'
 
-const { homeHref, explore, resources, social, discordInvite, discordHandle, year } = footerLinks()
+const { homeHref, explore, resources, social, discordInvite, discordServerName, discordLogo, discordHandle, year } = footerLinks()
 ---
 
 <footer class="site-footer">
@@ -66,11 +66,12 @@ const { homeHref, explore, resources, social, discordInvite, discordHandle, year
         <ul>
           <li>
             <Choose if={discordInvite.length > 0}>
-              <a slot="then" href={discordInvite} target="_blank" rel="noreferrer">
-                Discord <ExternalLinkSvg />
+              <a slot="then" class="footer-discord-link" href={discordInvite} target="_blank" rel="noreferrer">
+                <img src={discordLogo} alt="" width="18" height="18" />
+                {discordServerName} <ExternalLinkSvg />
               </a>
               <span slot="else" class="footer-discord">
-                Discord · {discordHandle}
+                {discordServerName} · {discordHandle}
               </span>
             </Choose>
           </li>
