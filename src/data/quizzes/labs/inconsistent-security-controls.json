@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "q": "What does GET /admin return before the account has a company email?",
+      "o": [
+        "404 Not Found, with an empty body and no further hint",
+        "401 and a sentence that says DontWannaCry users may enter",
+        "A password form that only accepts the carlos credentials",
+        "200 with the user list and a delete link for every name"
+      ],
+      "a": 1,
+      "x": "The panel is not linked from the shop, but GET /admin answers 401: Admin interface only available if logged in as a DontWannaCry user. That sentence is the authorization rule.",
+      "h": "The status is a client error, and the body names a company."
+    },
+    {
+      "q": "Why does registering employee1@dontwannacry.com leave the account unfinished?",
+      "o": [
+        "The register form rejects every address outside the exploit server",
+        "The confirmation link is mailed somewhere the email client cannot show",
+        "The password peter is banned on addresses at dontwannacry.com",
+        "The username employee1 is reserved for the built-in admin account"
+      ],
+      "a": 1,
+      "x": "The server responds Please check your emails for your account registration link. The email client only lists mail for the exploit-server domain, so that confirmation link never shows up and the account stays incomplete.",
+      "h": "The register response asks you to read a mailbox. Which mailbox can the lab email client actually open?"
+    },
+    {
+      "q": "Which request stores a new email address without a confirmation link?",
+      "o": [
+        "POST /register with the new address in the email field",
+        "GET /register?temp-registration-token= with the token from the inbox",
+        "POST /my-account/change-email with the new address and the csrf token",
+        "GET /admin/delete?username=carlos while the session cookie is set"
+      ],
+      "a": 2,
+      "x": "The account form posts email and csrf to /my-account/change-email. The response is a 302 back to the account page, and the email client receives no second confirmation message.",
+      "h": "Registration and the token link both belong to signup. Which endpoint is the Update email button?"
+    },
+    {
+      "q": "What does GET /admin return after the address is attacker@dontwannacry.com?",
+      "o": [
+        "401 until the DontWannaCry confirmation link is opened",
+        "200, a nav link named Admin panel, and delete links for each user",
+        "302 to /login because the session cookie was cleared",
+        "500 because the domain string fails an allowlist comparison"
+      ],
+      "a": 1,
+      "x": "The same session now passes. The account page grows an Admin panel link, and /admin lists wiener, carlos, and the new user, each with a delete link.",
+      "h": "Watch the account nav and the status code on /admin after the email field changes."
+    },
+    {
+      "q": "Which request solves the lab?",
+      "o": [
+        "POST /register with username=carlos and a company email",
+        "GET /my-account?id=carlos using the attacker session",
+        "GET /admin/delete?username=carlos with the same session cookie",
+        "DELETE /users/carlos with an empty JSON body and no cookie"
+      ],
+      "a": 2,
+      "x": "The delete control is a GET link, /admin/delete?username=carlos. It responds 302 to /admin. Carlos disappears from the user list, and the lab banner switches to Solved.",
+      "h": "The admin page already prints the delete URL next to each username."
+    }
+  ]
+}

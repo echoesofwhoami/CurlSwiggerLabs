@@ -34,6 +34,11 @@ export const categories = {
     coverImage: '/images/categories/dom-based.svg?v=1',
     ogImage: '/images/categories/dom-based.png',
   },
+  'business-logic': {
+    label: 'Business Logic',
+    coverImage: '/images/categories/business-logic.svg?v=1',
+    ogImage: '/images/categories/business-logic.png',
+  },
 } as const
 
 export function getCategoryId(label: string): keyof typeof categories | undefined {

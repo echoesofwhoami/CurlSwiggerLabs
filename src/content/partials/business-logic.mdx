@@ -1,0 +1,25 @@
+---
+title: "Business Logic Flaws"
+category: "Business Logic"
+---
+
+### What a business logic flaw is
+
+A <Term id="concept.business-logic">business logic flaw</Term> is the application's own flow, used so the outcome hurts the business. The requests are ordinary and the feature exists without anything crashing, because the mistake is the order of the steps, a step that never runs, or two features that were not meant to combine.
+
+Broken authentication, a missing access check, and skipped input validation are a different kind of bug. Those are controls that fail. Here the process itself accepts the action, and the result is still wrong for the organization.
+
+The [OWASP](https://community.owasp.org/vulnerabilities/Business_logic_vulnerability) test is whether the bug only shows up once the business is understood. Without that process, the same requests look legitimate. A scanner usually misses them for the same reason.
+
+### What counts
+
+Each case is an action that should have been impossible once another step in the process had run, or failed to run:
+
+- A coupon applies a second time on an order that already used it
+- A refund is paid for an order that was never charged
+- An item stays reserved after the buyer leaves without paying
+
+### Why the impact can be high
+
+The flawed step can be the whole incident, because the process already moves money, stock, or a permission, and finishing it wrong is enough.
+But the same bug can also enable a chain by writing or modifying data that a second feature trusts from persisted data but otherwise would have been validated and rejected in the intended input/endpoint.

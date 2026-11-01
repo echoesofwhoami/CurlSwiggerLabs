@@ -448,4 +448,85 @@ export const CONCEPTS: GlossaryEntry[] = [
       },
     ],
   },
+  {
+    id: 'concept.business-logic',
+    kind: 'concept',
+    term: { en: 'Business logic flaw' },
+    short: {
+      en: 'A business logic flaw uses the application\'s own steps so the outcome hurts the business. The requests look legitimate, because a required step never runs or two features combine that were not meant to.',
+    },
+    partial: 'business-logic',
+    refs: [
+      {
+        title: 'PortSwigger: Business logic vulnerabilities',
+        url: 'https://portswigger.net/web-security/logic-flaws',
+      },
+      {
+        title: 'OWASP: Business Logic Vulnerability',
+        url: 'https://community.owasp.org/vulnerabilities/Business_logic_vulnerability',
+      },
+      {
+        title: 'CWE-840: Business Logic Errors',
+        url: 'https://cwe.mitre.org/data/definitions/840.html',
+      },
+    ],
+  },
+  {
+    id: 'concept.broken-access-control',
+    kind: 'concept',
+    term: { en: 'Broken access control' },
+    short: {
+      en: 'Broken access control lets a person reach an action their role should have blocked. The check is missing, or it trusts a fact the attacker was able to change.',
+    },
+    refs: [
+      {
+        title: 'PortSwigger: Access control',
+        url: 'https://portswigger.net/web-security/access-control',
+      },
+      {
+        title: 'OWASP: A01:2021 Broken Access Control',
+        url: 'https://top10.owasp.org/A01_2021-Broken_Access_Control/',
+      },
+      {
+        title: 'CWE-284: Improper Access Control',
+        url: 'https://cwe.mitre.org/data/definitions/284.html',
+      },
+    ],
+  },
+  {
+    id: 'concept.vertical-privilege-escalation',
+    kind: 'concept',
+    term: { en: 'Vertical privilege escalation' },
+    short: {
+      en: 'Vertical privilege escalation is a normal user gaining a higher role, such as admin functionality. The account stays the same, and the authorization level changes.',
+    },
+    refs: [
+      {
+        title: 'PortSwigger: Vertical privilege escalation',
+        url: 'https://portswigger.net/web-security/access-control#vertical-privilege-escalation',
+      },
+      {
+        title: 'CWE-269: Improper Privilege Management',
+        url: 'https://cwe.mitre.org/data/definitions/269.html',
+      },
+    ],
+  },
+  {
+    id: 'concept.mass-assignment',
+    kind: 'concept',
+    term: { en: 'Mass assignment' },
+    short: {
+      en: 'Mass assignment copies request fields onto an object without an allowlist. A field the form never showed, such as `email` or `role`, can then be written by the client.',
+    },
+    refs: [
+      {
+        title: 'OWASP: Mass Assignment Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html',
+      },
+      {
+        title: 'CWE-915: Mass assignment',
+        url: 'https://cwe.mitre.org/data/definitions/915.html',
+      },
+    ],
+  },
 ]

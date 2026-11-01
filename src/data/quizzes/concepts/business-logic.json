@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "q": "Which case is a business logic flaw?",
+      "o": [
+        "An account lock used so a bidder stays offline for the rest of the auction",
+        "Goods ship because checkout finished before payment was confirmed",
+        "A comment page stores the submitted text and prints it with no validation",
+        "Recovery tokens are guessed until one of them resets the account"
+      ],
+      "a": 1,
+      "x": "Checkout is a real feature, and the request is ordinary. The harm is that the process handed over the goods before the payment step the business required.",
+      "h": "The flow is supported. Which outcome breaks a rule the business expected a later step to enforce?"
+    },
+    {
+      "q": "When does a bug belong in this category?",
+      "o": [
+        "The parser crashes on the parameter",
+        "The process has to be known before the request looks wrong",
+        "A scanner already flags the parameter as tainted input from the client",
+        "The password hash algorithm is MD5"
+      ],
+      "a": 1,
+      "x": "OWASP's test is whether the bug only becomes visible once the business process is understood. The same requests look legitimate without that context.",
+      "h": "What has to be known before the request stops looking like normal use?"
+    },
+    {
+      "q": "Why do these flaws often need no special payload?",
+      "o": [
+        "The server reflects the parameter into an HTML attribute",
+        "The application already offers the step that causes the harm",
+        "The hash is fast enough to brute force on a laptop",
+        "Rate limiting is missing on both the login form and the reset form"
+      ],
+      "a": 1,
+      "x": "The damaging step is part of the application. An attacker sends the request the feature already accepts.",
+      "h": "Where does the harmful step come from?"
+    },
+    {
+      "q": "Which weakness names the workflow version of this bug?",
+      "o": [
+        "A hard-coded credential left in the client bundle",
+        "Improper enforcement of the workflow (CWE-841)",
+        "Cross-site scripting from unencoded output in a template",
+        "A broken cipher kept because the library default was never changed"
+      ],
+      "a": 1,
+      "x": "CWE-841 is improper enforcement of a behavioral workflow: a later step, or a required check, never runs, and the process still completes.",
+      "h": "Which entry is about the order of steps rather than crypto, XSS, or a hardcoded secret?"
+    }
+  ]
+}

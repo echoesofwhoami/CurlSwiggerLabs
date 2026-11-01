@@ -1,0 +1,7 @@
+From: no-reply@<lab-url>.web-security-academy.net
+To: attacker@exploit-<exploit-id>.exploit-server.net
+Subject: Account registration
+
+Hello! Please follow the link below to confirm your email and complete registration.
+https://<lab-url>.web-security-academy.net/register?temp-registration-token=yFI6mFlM2loqxAvhNxyahJUFDmT0P4qA
+Thanks, Support team

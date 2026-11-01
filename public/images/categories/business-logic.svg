@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" role="img" aria-labelledby="title desc">
+  <title id="title">Inconsistent security controls</title>
+  <desc id="desc">A dark terminal showing an email change to a company domain, then an admin delete request.</desc>
+  <rect width="720" height="405" fill="#0f1117"/>
+  <circle cx="30" cy="30" r="6" fill="#dc2626"/><circle cx="52" cy="30" r="6" fill="#475569"/><circle cx="74" cy="30" r="6" fill="#475569"/>
+  <path d="M0 57h720" stroke="#334155"/>
+  <g transform="translate(-30 -20) scale(1.08)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">
+    <text x="60" y="130" fill="#dc2626">$</text>
+    <text x="88" y="130" fill="#e2e8f0">curl -d email=</text>
+    <rect x="292" y="104" width="360" height="36" rx="4" fill="#dc2626" opacity=".16"/>
+    <text x="302" y="130" fill="#ef4444">attacker@echoesofwhoami.com</text>
+    <text x="88" y="178" fill="#94a3b8">https://echoesofwhoami.com/my-account/change-email</text>
+    <text x="60" y="240" fill="#64748b">HTTP/2 200</text>
+    <text x="60" y="288" fill="#e2e8f0">GET /admin/delete?username=carlos</text>
+    <text x="60" y="336" fill="#94a3b8">302 Location: /admin</text>
+  </g>
+</svg>

@@ -1,0 +1,127 @@
+---
+title: "Inconsistent Security Controls"
+description: "A business logic flaw enables broken access control by escalating privileges vertically"
+labUrl: "https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-inconsistent-security-controls"
+category: "Business Logic"
+date: "2026-11-01"
+portswiggerDescription: "This lab's flawed logic allows arbitrary users to access administrative functionality that should only be available to company employees. To solve the lab, access the admin panel and delete the user `carlos`."
+difficulty: "Apprentice"
+tools: ['curl']
+lang: "en"
+---
+
+import CollapsiblePartial from '@components/mdx/CollapsiblePartial.astro';
+import PartialContainer from '@components/mdx/PartialContainer.astro';
+import CodeSnippet from '@components/mdx/CodeSnippet.astro';
+import RequestDiff from '@components/mdx/RequestDiff.astro';
+
+## Necessary Background Concepts To Solve The Lab
+
+<PartialContainer>
+  <CollapsiblePartial partial="business-logic" title="Business Logic Flaws" />
+</PartialContainer>
+
+## Writeup
+
+<PortswiggerDescription />
+
+### What the lab contains
+
+The application is a small shop (most features irrelevant for solving it).
+
+The header links Home, My account, and Register. Once an account exists, "My account" shows the current email and a html form to update to a new one.
+
+The lab banner has an **Email client** button. That opens a PortSwigger exploit server emulating our mail inbox.
+The page prints the address, something like: `attacker@exploit-<exploit-id>.exploit-server.net`
+And it lists mail sent to that address.
+A message for any other email address never appears here.
+
+The `/admin` endpoint is discoverable by fuzzing but we won't approach fuzzing on this article.
+
+### The admin response names the company
+
+<CodeSnippet file="inconsistent-security-controls/01-admin.sh" />
+
+> **Command breakdown**: \
+`-s` = silent mode (no progress meter) \
+`-D -` = dump response headers to stdout, ahead of the body
+
+The status is `401`. The body states the rule in one sentence:
+
+<CodeSnippet file="inconsistent-security-controls/02-admin-message.html" />
+
+A DontWannaCry user, in this application, is an account whose email sits at `dontwannacry.com`. That domain is the company.
+
+We can also find the domain (`dontwannacry.com`) in the response of the `GET /register` endpoint
+
+### A company address cannot finish registration
+
+Registering `anything@dontwannacry.com` in `POST /register` directly doesn't work.
+
+Signup does ask for proof: it answers with a request to open the confirmation link. That link is mailed to the address we just submitted, obviously we **only** have access to our email address.
+
+### Register an address the email client can open
+
+Register with the address we own:
+
+<CodeSnippet file="inconsistent-security-controls/06-register.sh" />
+
+> **Command breakdown**: \
+`email=attacker@exploit-<exploit-id>.exploit-server.net` = the email address provided in the exploit lab section \
+`username=attacker` / `password=peter` = the account we will log in with after confirmation
+
+Signup again asks us to open a confirmation link.
+Let's check the emails received:
+
+<CodeSnippet file="inconsistent-security-controls/07-confirmation-email.txt" />
+
+Open the token URL from that message:
+
+<CodeSnippet file="inconsistent-security-controls/08-confirm.sh" />
+
+<CodeSnippet file="inconsistent-security-controls/09-registered.html" />
+
+### A normal login stays outside the panel
+
+After that link, we can log in as `attacker`. The session is valid, and the stored email is the exploit-server address we just confirmed. `GET /admin` still returns `401` with the same DontWannaCry sentence. The account page shows that email, a form that posts to `/my-account/change-email`, and a header with no Admin panel link. The check wants a company domain on the account. Login alone never supplies one.
+
+### The update form skips confirmation
+
+Registration stored the address only after the token link was opened. The account form has two inputs, `email` and `csrf`, and it posts them with no second link. The confirmed address, next to the company domain we submit:
+
+<RequestDiff
+  left="inconsistent-security-controls/14-change-email-current.http"
+  right="inconsistent-security-controls/15-change-email-company.http"
+  leftLabel="Confirmed address"
+  rightLabel="Company domain"
+/>
+
+The request we send:
+
+<CodeSnippet file="inconsistent-security-controls/16-change-email.sh" />
+
+> **Command breakdown**: \
+`-b` = the session from login, unchanged by this post \
+`-d` = `email` is the new address, `csrf` is the hidden field from the account form \
+`attacker@dontwannacry.com` = any local part works. The panel later looks at the domain
+
+<CodeSnippet file="inconsistent-security-controls/17-change.http" />
+
+The email client receives no second message. The account page has already replaced the address, and the header now links the admin panel. `GET /admin` lists the users, `wiener`, `carlos`, and `attacker`. Delete carlos by sending the session to `/admin/delete?username=carlos`. The lab banner switches to Solved.
+
+This is a <Term id="concept.business-logic">business logic</Term> flaw that escalates to <Term id="concept.broken-access-control">broken access control (BAC)</Term>: `/register` had shown we could read only the exploit-server mailbox, and `/my-account/change-email` then stored a company address with no confirmation, allowing us to **<Term id="concept.vertical-privilege-escalation">escalate vertical privileges</Term>**, granting access to `/admin`.
+
+### Why do I like this lab
+
+The split is realistic. Signup and "edit my account" are often built apart, sometimes by different people, and the second form is a generic profile save.
+Some internal tools really do treat `@company.com` as a privileged/employee user.
+
+Just as a curiosity, the same **<Term id="concept.vertical-privilege-escalation">vertical privilege escalation</Term>** can be obtained if there was a <Term id="concept.mass-assignment">mass assignment</Term> bug on a profile update allowing us to change the email the same way.
+
+## Mitigation
+
+1. **Confirm the new address before it grants a role.** When a role depends on a verified company mailbox, the email-change handler should send its own confirmation link and keep the previous address, along with the previous role, until that link is opened
+2. **Store the role separately from the email string.** Set an employee flag when a company address is confirmed. The protected endpoints should read that flag
+3. **Use the same proof on every write path.** Registration and the profile update both change the email, so both should require confirmation
+
+## Quiz
