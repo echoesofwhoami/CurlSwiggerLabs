@@ -8,4 +8,5 @@ export const siteConfig = {
   githubProfileUrl: 'https://github.com/echoesofwhoami',
   linkedinUrl: '',
   blogSourceUrl: 'https://github.com/echoesofwhoami/CurlSwiggerLabs',
+  echoingVdpsUrl: 'https://echoingvdps.echoesofwhoami.com',
 } as const

@@ -90,6 +90,7 @@ export function navbarModel(currentPath: string, wide?: boolean): NavbarModel {
     aboutPath: sitePath('about'),
     conceptsPath: sitePath('background-concepts'),
     tweakerPath: sitePath('i-dont-like-this-website'),
+    vdpsUrl: siteConfig.echoingVdpsUrl,
     currentSlug: currentNavSlug(currentPath, base),
     menuId: 'site-nav-menu',
   }

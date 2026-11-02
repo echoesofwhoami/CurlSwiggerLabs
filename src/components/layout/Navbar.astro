@@ -5,7 +5,7 @@ import '@styles/layout/Navbar.css'
 
 const { currentPath, wide: wideProp } = Astro.props
 
-const { wide, homePath, aboutPath, conceptsPath, tweakerPath, currentSlug, menuId } = navbarModel(
+const { wide, homePath, aboutPath, conceptsPath, tweakerPath, vdpsUrl, currentSlug, menuId } = navbarModel(
   currentPath,
   wideProp,
 )
@@ -66,6 +66,11 @@ const { wide, homePath, aboutPath, conceptsPath, tweakerPath, currentSlug, menuI
             data-action="click->navbar#close"
           >
             I don't like this website
+          </a>
+        </li>
+        <li>
+          <a href={vdpsUrl} target="_blank" rel="noreferrer" data-action="click->navbar#close">
+            EchoingVdps
           </a>
         </li>
       </ul>

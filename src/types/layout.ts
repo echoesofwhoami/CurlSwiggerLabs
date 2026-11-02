@@ -21,6 +21,7 @@ export interface NavbarModel {
   aboutPath: string;
   conceptsPath: string;
   tweakerPath: string;
+  vdpsUrl: string;
   currentSlug: string;
   menuId: string;
 }
