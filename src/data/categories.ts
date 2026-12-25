@@ -41,8 +41,8 @@ export const categories = {
   },
   'mcp-server-attacks': {
     label: 'MCP Server Attacks',
-    coverImage: '/images/categories/business-logic.svg?v=1',
-    ogImage: '/images/categories/business-logic.png',
+    coverImage: '/images/categories/mcp-server-attacks.svg?v=1',
+    ogImage: '/images/categories/mcp-server-attacks.png',
   },
 } as const
 

@@ -10,6 +10,8 @@ export interface CodeSnippetProps {
   file: string;
   /** Optional JSON body path relative to `src/data/scripts/` */
   body?: string;
+  /** Optional response path relative to `src/data/scripts/`, shown in a collapsible */
+  response?: string;
   /** Override language inferred from the file extension */
   lang?: CodeLanguage;
   /** Set to true to suppress the curl - Raw HTTP toggle even for bash scripts */

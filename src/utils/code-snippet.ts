@@ -71,6 +71,7 @@ function resolveCodeSnippetInput(input: CodeSnippetLoadInput): ResolvedCodeSnipp
   return {
     file: input.file,
     body: input.body,
+    response: input.response,
     lang: input.lang,
     noRawHttp: input.noRawHttp ?? false,
   }
@@ -80,10 +81,11 @@ function loadSnippetSources(input: ResolvedCodeSnippetInput): LoadedSnippet {
   const code = readScript(input.file)
 
   const bodyCode = readBody(input.body)
+  const responseCode = readResponse(input.response)
 
   const shellEnv = readShellEnv(input.file, input.noRawHttp)
 
-  return { code, bodyCode, shellEnv }
+  return { code, bodyCode, responseCode, responseLang: responseLanguage(input.response), shellEnv }
 }
 
 function deriveSnippet(loaded: LoadedSnippet, input: ResolvedCodeSnippetInput): CodeSnippetView {
@@ -97,6 +99,9 @@ function deriveSnippet(loaded: LoadedSnippet, input: ResolvedCodeSnippetInput): 
     matchLang: matchLanguage(input.file, inferred),
     bodyCode: loaded.bodyCode ?? '',
     hasBody: loaded.bodyCode !== undefined,
+    responseCode: loaded.responseCode ?? '',
+    responseLang: loaded.responseLang,
+    hasResponse: loaded.responseCode !== undefined,
     httpRaw: httpRawOf(http),
     hasHttp: http !== undefined,
     id: `cht-${slugifyId(input.file)}`,
@@ -105,6 +110,18 @@ function deriveSnippet(loaded: LoadedSnippet, input: ResolvedCodeSnippetInput): 
 
 function readScript(file: string): string {
   return readFileSync(join(scriptsRoot, file), 'utf-8').replace(/\n$/, '')
+}
+
+function readResponse(file: string | undefined): string | undefined {
+  if (!file) return
+
+  return prettyJson(readScript(file))
+}
+
+function responseLanguage(file: string | undefined): CodeLanguage {
+  if (!file) return 'json'
+
+  return EXT_TO_LANG[fileExtension(file)] ?? 'json'
 }
 
 function readBody(file: string | undefined): string | undefined {

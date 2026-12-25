@@ -6,15 +6,21 @@ import type { CodeSnippetProps as Props } from '@types'
 import Choose from '@components/Choose.astro'
 import '@styles/mdx/CodeSnippet.css'
 
-const { file, body, lang, noRawHttp, tips } = Astro.props
+const { file, body, response, lang, noRawHttp, tips } = Astro.props
 
-const snippet = loadCodeSnippet({ file, body, lang, noRawHttp })
+const snippet = loadCodeSnippet({ file, body, response, lang, noRawHttp })
 
 const { transformers, httpTransformers, jsonTransformers } = codeSnippetTransformers({
   matchLang: snippet.matchLang,
   tips,
   locals: Astro.locals,
 })
+
+const responseTransformers = codeSnippetTransformers({
+  matchLang: snippet.responseLang,
+  tips,
+  locals: Astro.locals,
+}).transformers
 ---
 
 <div class="code-snippet">
@@ -65,6 +71,23 @@ const { transformers, httpTransformers, jsonTransformers } = codeSnippetTransfor
       </summary>
       <div class="compact-collapsible-content">
         <Code code={snippet.bodyCode} lang="json" theme={cssVariablesTheme} transformers={jsonTransformers} />
+      </div>
+    </details>
+  </Choose>
+
+  <Choose if={snippet.hasResponse}>
+    <details slot="then" class="compact-collapsible request-response">
+      <summary>
+        <span class="compact-collapsible-title">Response</span>
+        <span class="expand-hint">click to expand</span>
+      </summary>
+      <div class="compact-collapsible-content">
+        <Code
+          code={snippet.responseCode}
+          lang={snippet.responseLang}
+          theme={cssVariablesTheme}
+          transformers={responseTransformers}
+        />
       </div>
     </details>
   </Choose>

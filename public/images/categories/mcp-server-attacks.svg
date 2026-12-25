@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" role="img" aria-labelledby="title desc">
+  <title id="title">SQL injection through an MCP tool argument</title>
+  <desc id="desc">A dark code window showing a JSON-RPC tools/call request whose category argument carries a SQL injection string.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11131a"/>
+      <stop offset="1" stop-color="#0b0d12"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="405" fill="url(#bg)"/>
+
+  <!-- window chrome -->
+  <circle cx="30" cy="30" r="6" fill="#dc2626"/>
+  <circle cx="52" cy="30" r="6" fill="#475569"/>
+  <circle cx="74" cy="30" r="6" fill="#475569"/>
+  <path d="M0 57h720" stroke="#334155"/>
+
+  <!-- request -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">
+    <text x="60" y="101" fill="#94a3b8">{</text>
+    <text x="104" y="131" fill="#e2e8f0">"jsonrpc": <tspan fill="#fbbf24">"2.0"</tspan>,</text>
+    <text x="104" y="161" fill="#e2e8f0">"id": <tspan fill="#fbbf24">1</tspan>,</text>
+    <text x="104" y="191" fill="#e2e8f0">"method": <tspan fill="#fbbf24">"tools/call"</tspan>,</text>
+    <text x="104" y="221" fill="#e2e8f0">"params": {</text>
+    <text x="148" y="251" fill="#e2e8f0">"name": <tspan fill="#fbbf24">"search"</tspan>,</text>
+    <text x="148" y="281" fill="#e2e8f0">"arguments": {</text>
+    <text x="192" y="311" fill="#e2e8f0">"query": <tspan fill="#fbbf24">"</tspan><tspan fill="#ef4444">' OR 1=1 UNION SELECT password FROM users--</tspan><tspan fill="#fbbf24">"</tspan></text>
+    <text x="148" y="341" fill="#94a3b8">}</text>
+    <text x="104" y="371" fill="#94a3b8">}</text>
+  </g>
+</svg>
