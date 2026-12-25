@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "q": "What does JSON-RPC 2.0 define?",
+      "o": [
+        "The authentication scheme required for AI assistants that call the API",
+        "The SQL dialect used by the database that sits behind the API",
+        "The shape of JSON requests and responses, not what any method does",
+        "A binary format for streaming model weights from a remote server"
+      ],
+      "a": 2,
+      "x": "JSON-RPC 2.0 defines only the message format, with fields such as jsonrpc, id, method, and params. What each method does is left to the application. MCP defines methods such as initialize, tools/list, and tools/call on top of it.",
+      "h": "The protocol acts as an envelope. Does an envelope decide what the letter inside means?"
+    },
+    {
+      "q": "An MCP tool call returns a response with result.isError set to true. What happened?",
+      "o": [
+        "The tool ran, then failed, and reported the failure inside its result",
+        "The requested method does not exist on the server that received it",
+        "The JSON-RPC message was malformed, so the server never parsed it",
+        "The id field was missing, so the server treated the request as a notification"
+      ],
+      "a": 0,
+      "x": "MCP reports two kinds of error. A protocol error, such as an unknown tool, is a JSON-RPC error object. A tool execution error means the tool ran and failed, and it arrives inside result with isError true and a description in content.",
+      "h": "The flag sits inside result, not in a JSON-RPC error object. Which of the two error types is reported that way?"
+    },
+    {
+      "q": "Why do MCP requests include the header Accept: application/json, text/event-stream?",
+      "o": [
+        "It asks the server to compress the response before sending it back, using gzip instead of sending plain text",
+        "It tells the server to skip the initialize handshake for this session",
+        "It proves that the request came from an AI assistant rather than a tester",
+        "MCP servers may answer with one JSON object or with an SSE stream, and clients must accept both"
+      ],
+      "a": 3,
+      "x": "The Streamable HTTP transport lets a server answer either with one JSON object or with a stream of server-sent events. MCP requires clients to list both content types in Accept. In an SSE response, the JSON-RPC object follows a data: prefix.",
+      "h": "Two response formats are possible. What does the Accept header tell the server about the formats the client can handle?"
+    }
+  ]
+}

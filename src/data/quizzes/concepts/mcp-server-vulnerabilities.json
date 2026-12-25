@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "q": "Which statement about MCP servers is correct?",
+      "o": [
+        "Tool arguments are safe because an AI model generates them for the server, and never a human user",
+        "An MCP server is a web API, and anyone who can reach its endpoint can call it",
+        "A tool hidden from tools/list can no longer be called by its name",
+        "The input schema of a tool validates every argument sent to the tool"
+      ],
+      "a": 1,
+      "x": "The assistant decides which requests to send, but it is not a security control. Anyone who can reach the endpoint can send the same requests with arguments of their own choosing. An input schema only documents the arguments.",
+      "h": "Three of the options trust the assistant, the listing, or the schema. What kind of interface is a remote MCP server?"
+    },
+    {
+      "q": "A server leaves an admin tool out of tools/list for normal users. What should a tester do next?",
+      "o": [
+        "Assume the tool is restricted, because it is not listed",
+        "Send a new initialize request with a higher protocol version to see whether the tool is listed then",
+        "Call the tool directly by name to check whether it still runs",
+        "Remove the tool from the local copy of the tool list"
+      ],
+      "a": 2,
+      "x": "Hidden is not the same as restricted. Some servers filter the list but still run a tool when it is called by name. A tester can try names found in the server instructions or in the documentation.",
+      "h": "Listing a tool and running it are two separate code paths. Which one should be tested directly?"
+    },
+    {
+      "q": "A tool that updates a user's email takes the target user as an argument. Which flaw should be tested?",
+      "o": [
+        "Whether the tool description mentions the argument in its text, because the AI reads that description",
+        "Whether the database stores email addresses in lowercase",
+        "Whether the email address is limited to 255 characters",
+        "Whether the tool trusts that argument instead of the authenticated identity"
+      ],
+      "a": 3,
+      "x": "This is broken access control. A tool that acts on a user should derive that user from the authenticated token, not from an argument. Changing the argument to another account tests whether the server checks it.",
+      "h": "The caller controls every argument. Which piece of information should decide which user the tool acts on?"
+    },
+    {
+      "q": "How is an MCP server tested for authentication that fails open?",
+      "o": [
+        "Send only a valid token and check whether the response arrives faster than usual",
+        "Remove the Accept header from the request and check for a 400 response",
+        "Send requests with no token, a valid token, and a well-formed but invalid token, then compare the responses",
+        "Send a very long token and check whether the server truncates it before validating it, which would show a length check"
+      ],
+      "a": 2,
+      "x": "A server that cannot validate a token should reject the request. One that fails open falls back to a default identity instead. A server that rejects a missing token but accepts a well-formed invalid one has this flaw.",
+      "h": "The three requests differ only in the token. Which token would a server that fails open still accept?"
+    },
+    {
+      "q": "Which description matches the session ID weakness in MCP servers?",
+      "o": [
+        "The client generates session IDs from the protocol version in the handshake",
+        "The server checks the token only during initialize and then trusts the Mcp-Session-Id header alone",
+        "Session IDs are sent in the JSON body instead of an HTTP header",
+        "Session IDs expire after exactly one tools/call request, so the client must start a new session for every call"
+      ],
+      "a": 1,
+      "x": "The MCP specification says that servers must not use sessions for authentication. Some servers check the token only during initialize and trust the session ID afterwards. If session IDs are predictable, an attacker can guess another user's session and act as that user.",
+      "h": "One request is meant to prove who the caller is. What goes wrong when later requests are trusted based only on a header value?"
+    }
+  ]
+}

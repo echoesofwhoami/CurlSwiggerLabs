@@ -38,7 +38,7 @@ export default class TooltipController extends Controller {
 
   declare readonly hasCodeTarget: boolean
 
-  declare readonly linksTarget: HTMLElement
+  declare readonly linksTarget: HTMLUListElement
 
   declare readonly hasLinksTarget: boolean
 
@@ -369,7 +369,11 @@ export default class TooltipController extends Controller {
 
       link.textContent = ref.title
 
-      this.linksTarget.appendChild(link)
+      const item = document.createElement('li')
+
+      item.appendChild(link)
+
+      this.linksTarget.appendChild(item)
     }
   }
 

@@ -1,0 +1,71 @@
+---
+title: "SQL Injection and UNION Attacks"
+category: "MCP Server Attacks"
+---
+
+### SQL injection
+
+<Term id="concept.sql-injection">SQL injection</Term> happens when untrusted input changes the structure of a SQL query instead of staying a plain value. Here is how that can happen.
+
+A relational database stores data in **tables**. Each table has named **columns**, and each row is one record. Applications read them with queries written in SQL.
+
+Suppose a product listing is built by pasting the requested category into a query:
+
+```sql
+SELECT name, description FROM products WHERE category = 'Gifts'
+```
+
+The quotes mark where the category value begins and ends. If the category contains a single quote, that quote ends the value early. The database then parses whatever follows as part of the query.
+
+**The input has changed the structure of the query. That is SQL injection.**
+
+The original query leaves a stray `'` at the end of the line. Injected input therefore usually finishes with the comment marker `--`, which makes the database ignore everything after it:
+
+```sql
+SELECT name, description FROM products WHERE category = '' UNION SELECT username, password FROM users--'
+```
+
+### Confirming the injection
+
+**First, send a single quote on its own.** If it reaches a SQL parser inside a quoted value, the query becomes invalid and the application returns an error.
+
+That error is a clue, not proof. Plain input validation can also produce an error.
+
+**Then confirm it with two inputs that a real SQL interpreter must treat differently:**
+
+- `Gifts' AND '1'='1'--` keeps the original condition and returns the normal results.
+- `Gifts' AND '1'='2'--` makes the condition impossible and returns nothing.
+
+A validation error that has nothing to do with SQL would treat both inputs the same way.
+
+### UNION attacks
+
+<Term id="concept.sql-injection-union">A UNION attack</Term> attaches the rows of a second query to the rows of the first. An attacker uses it to read tables the application never meant to show, such as a `users` table.
+
+The database accepts it only if two conditions hold:
+
+- **Same number of columns**: both queries must return the same count.
+- **Compatible data types**: in practice, text must go into a column that already holds text.
+
+The normal response reveals both. When each product shows two text fields, `name` and `description`, the original query returns two text columns. The injected query must do the same:
+
+```sql
+' UNION SELECT username, password FROM users--
+```
+
+With that payload, each username lands in a `name` field and each password in a `description` field.
+
+**If the response shape is unknown:**
+
+1. Add `NULL` columns one at a time until the error disappears. That gives the column count.
+2. Place a string in each position in turn. That gives the text columns.
+
+PortSwigger labs keep credentials in a `users` table with `username` and `password` columns.
+
+### Why parameterized queries prevent it
+
+A **parameterized query** sends the SQL text and the input separately. The database treats the input as a value, no matter what it contains.
+
+**A quote can then never change the query's structure.**
+
+Input validation is a useful extra layer, but it is not a substitute.

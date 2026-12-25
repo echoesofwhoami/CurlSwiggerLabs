@@ -1,0 +1,100 @@
+---
+title: "JSON-RPC 2.0"
+category: "MCP Server Attacks"
+---
+
+### What is JSON-RPC 2.0?
+
+<Term id="concept.json-rpc">JSON-RPC 2.0</Term> is a lightweight protocol for asking a remote program to run a method. Both the request and the response are encoded as JSON.
+
+The protocol defines only the shape of those messages. It says nothing about what any method does.
+
+MCP uses JSON-RPC as an envelope:
+
+- **The envelope is JSON-RPC**: the fields that every request and response share.
+- **The contents are MCP**: methods such as `initialize`, `tools/list`, and `tools/call`.
+
+A request consists of up to four fields:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "list_products",
+    "arguments": {
+      "category": "Gifts"
+    }
+  }
+}
+```
+
+- `jsonrpc`: always `"2.0"`. It tells both sides which message format is in use.
+- `id`: a number or string chosen by the client. The server copies it into the response, so the client can match each answer to its request.
+- `method`: the name of the operation to run.
+- `params`: the inputs for that method. JSON-RPC leaves its structure to the method.
+
+In an MCP tool call, `params` has two parts:
+
+- `name` picks the tool.
+- `arguments` holds the tool's inputs.
+
+**Everything else is identical for every tool on every MCP server.** That is what makes the requests easy to write by hand.
+
+A request without an `id` is a **notification**. The server processes it and sends nothing back. MCP clients send one, `notifications/initialized`, to announce that the handshake is complete.
+
+### Response
+
+The server answers with the same `id`. The answer contains either `result` or `error`, never both.
+
+A successful MCP tool call looks like this:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "..."
+      }
+    ],
+    "isError": false
+  }
+}
+```
+
+The `content` array and the `isError` flag are MCP's tool result format. They sit inside the JSON-RPC `result`.
+
+**A failed call can report its error in two different places:**
+
+- **Protocol error**: the tool never ran, for example because its name was unknown or an argument was malformed. The error is a JSON-RPC `error` object with a numeric `code` and a `message`.
+- **Tool execution error**: the tool ran and then failed, for example because a database query broke. The error sits inside `result`, with `isError: true` and a description in `content`.
+
+### JSON-RPC over HTTP
+
+JSON-RPC does not require HTTP. An MCP server over HTTP receives each message as the body of a `POST` to its single endpoint.
+
+- **HTTP headers** describe the transport.
+- **JSON body** describes the operation.
+
+Two headers matter:
+
+- `Content-Type: application/json`: the body is JSON.
+- `Accept: application/json, text/event-stream`: the server may answer with a single JSON object or with a **server-sent events (SSE)** stream. MCP requires clients to accept both.
+
+An SSE response wraps each message in a stream event. The JSON-RPC object then follows a `data:` prefix. When a tool expects plain JSON, read the text after `data:`.
+
+### Security perspective
+
+**JSON-RPC is only an envelope.** It has no authentication, authorization, or input validation of its own. It also cannot tell whether a human, a script, or an AI assistant wrote a message.
+
+Those controls belong to the MCP server and to the code behind each tool.
+
+For testing, this means we can:
+
+- Skip the AI assistant entirely.
+- Write requests by hand.
+- Change `method` and `params` to anything the server might accept.

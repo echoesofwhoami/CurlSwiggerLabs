@@ -1,0 +1,63 @@
+---
+title: "MCP Server Vulnerabilities"
+category: "MCP Server Attacks"
+---
+
+### An MCP server is a web API
+
+Two common assumptions about <Term id="concept.mcp-server-vulnerabilities">MCP servers</Term> are wrong:
+
+- **"Only the AI assistant sends requests to it."** Anyone who can reach the endpoint can send the same requests, with arguments of their own choosing.
+- **"A model writes the arguments, so they are safe."** An attacker who controls what the assistant reads can also steer which requests it makes.
+
+**The assistant decides what to send. It is not a security control.**
+
+This partial covers attacks on the server itself. Attacks that target the assistant, such as a malicious server hiding instructions in a tool description, are prompt injection problems. They need different defenses.
+
+### Finding and mapping a server
+
+An MCP endpoint is rarely a secret. Look for:
+
+- Documentation or settings pages that explain how to connect an AI assistant.
+- Common paths, such as `/mcp` and `/sse`.
+- Metadata files, such as `/.well-known/oauth-protected-resource`.
+
+Then enumerate the server by hand:
+
+1. Send `initialize`, if the server expects it.
+2. Send `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list`.
+
+Record three things:
+
+- **Server details**: its name, version, and `instructions`, which sometimes mention tools that the lists leave out.
+- **Input schemas**: every tool's arguments, including optional ones.
+- **Authentication**: which requests need a bearer token or an API key, and how the server reacts to a missing or invalid one.
+
+### Vulnerabilities in tools, resources, and prompts
+
+Most findings are classic API bugs that simply reached a new surface, such as <Term id="concept.sql-injection">SQL injection</Term>, <Term id="concept.path-traversal">path traversal</Term>, and <Term id="concept.ssrf">SSRF</Term>.
+
+The recurring patterns are:
+
+- **Injection through arguments**: a tool pastes an argument into SQL, a file path, or an outbound request instead of treating it as a value. **Test**: send a single quote, `../`, and an internal URL in every argument.
+- <Term id="concept.broken-access-control">Broken access control</Term>: a tool that acts on a user takes that user's identity from an argument and trusts it. **Test**: change the argument to another account.
+- **Hidden tools**: a server leaves a tool out of `tools/list` for some users, but still runs it when called by name. Hidden is not the same as restricted. **Test**: call it directly, using a name found in the `instructions` or the documentation.
+- **Resource URIs**: a server turns a client-supplied URI into a file path, a database lookup, or an outbound request. **Test**: try path traversal, URIs that were never listed, other schemes such as `http://`, and URIs that point at another user's data.
+- **Prompt arguments**: a server inserts arguments into a prompt that the assistant then follows. **Test**: inject instructions, and check whether the prompt leaks internal details such as tool names or credentials.
+- **Server information**: the server's name and version can identify the MCP framework or SDK in use. **Test**: check that version against known vulnerabilities.
+
+A tool can even reach a vulnerable query that the website's own pages never use.
+
+### Authentication weaknesses
+
+A server has to know which user sent each request, because that decides which tools the user may call. Three patterns break that:
+
+- **Failing open**: a server that cannot validate a token falls back to a default identity instead of rejecting the request. **Test**: compare three requests, with no token, a valid token, and a well-formed but invalid token. A server that rejects the first but accepts the third has this flaw.
+- **Session ID used as proof of identity**: the token is checked only during `initialize`, and the `Mcp-Session-Id` header alone is trusted afterwards. **Test**: if session IDs are predictable, guess another user's session ID and act as that user.
+- **Weak <Term id="concept.oauth">OAuth</Term> client registration**: MCP clients often register themselves dynamically with an authorization server, so the server cannot trust what a client says about itself.
+
+The OAuth pattern becomes exploitable when the authorization server accepts any redirect URI, or remembers consent by client name:
+
+1. The attacker registers a client with a trusted name and a redirect URI they control.
+2. A victim opens the attacker's authorization link.
+3. The server skips consent and sends the victim's authorization code to the attacker's URI.

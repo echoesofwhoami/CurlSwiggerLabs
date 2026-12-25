@@ -39,6 +39,11 @@ export const categories = {
     coverImage: '/images/categories/business-logic.svg?v=1',
     ogImage: '/images/categories/business-logic.png',
   },
+  'mcp-server-attacks': {
+    label: 'MCP Server Attacks',
+    coverImage: '/images/categories/business-logic.svg?v=1',
+    ogImage: '/images/categories/business-logic.png',
+  },
 } as const
 
 export function getCategoryId(label: string): keyof typeof categories | undefined {

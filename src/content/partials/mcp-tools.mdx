@@ -1,0 +1,56 @@
+---
+title: "MCP Servers and Tools"
+category: "MCP Server Attacks"
+---
+
+### What is MCP?
+
+The <Term id="concept.mcp">Model Context Protocol (MCP)</Term> is an open standard for connecting an AI application to external tools and data. A website that wants AI assistants to use its features exposes one **<Term id="concept.mcp-server">MCP server</Term>**. Any assistant that speaks MCP can then connect to it, with no custom integration.
+
+Three components take part in every MCP connection:
+
+- **MCP Host**: The application that manages the AI model and MCP client connections. Examples: Claude Desktop, VS Code, and Cursor.
+- **MCP Client**: The component inside the host that communicates with MCP servers.
+- **MCP Server**: Exposes tools, resources, and prompts to the client.
+
+It can run in two places:
+
+- **Local**: a process that the AI application launches and talks to over standard input and output.
+- **Remote**: a service that listens for HTTP requests at a single endpoint such as `/mcp`.
+
+**A remote MCP server is a web API.** Anyone who can reach the endpoint can call it.
+
+### What a server exposes
+
+An MCP server can offer three kinds of capability:
+
+- **Tools**: named functions the client can call with arguments, such as `list_products` or `update_email`.
+- **Resources**: data the client can read by URI, such as a file or a database record.
+- **Prompts**: reusable message templates that the client can fill in with arguments.
+
+Every <Term id="concept.mcp-tool">tool</Term> comes with three pieces of information:
+
+- **Name**: how the client refers to it.
+- **Description**: what it does, written for the AI to read.
+- **Input schema**: the arguments it accepts and their types.
+
+**Treat each capability as an API endpoint, and each input schema as its parameter list.** Read the schemas first when mapping a server. Pay extra attention to optional arguments, because the website's own pages may never send them.
+
+### Talking to a server
+
+Every message is a <Term id="concept.json-rpc">JSON-RPC 2.0</Term> object sent as the body of an HTTP `POST`.
+
+**Legacy versions** (2025-11-25 and earlier, including the PortSwigger lab servers) start with a handshake:
+
+1. The client sends an `initialize` request.
+2. The server replies with its name, version, capabilities, and optional `instructions` for the AI.
+3. The server may also return an `Mcp-Session-Id` header. The client repeats it on every later request.
+
+**Newer versions** (2026-07-28 and later) are stateless. There is no handshake and no session. Each request carries its own protocol version, and a client can call `server/discover` to learn what the server supports.
+
+In either case, calling a tool takes two requests:
+
+1. `tools/list` returns every tool with its description and input schema.
+2. `tools/call` runs one tool. Its `params` name the tool and supply `arguments` for it.
+
+The response holds the tool's output in a `content` array. It also carries an `isError` flag, which is `true` when the tool ran but failed.

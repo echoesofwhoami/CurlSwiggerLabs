@@ -529,4 +529,151 @@ export const CONCEPTS: GlossaryEntry[] = [
       },
     ],
   },
+  {
+    id: 'concept.mcp',
+    kind: 'concept',
+    term: { en: 'MCP (Model Context Protocol)' },
+    short: {
+      en: 'MCP is a published specification, so the exact request formats can be read before testing a server. It defines the messages only: authenticating callers, authorizing actions, and validating arguments are left to the code of each server.',
+    },
+    partial: 'mcp-tools',
+    refs: [
+      {
+        title: 'PortSwigger: MCP server vulnerabilities',
+        url: 'https://portswigger.net/web-security/mcp',
+      },
+      {
+        title: 'MCP specification: 2025-06-18',
+        url: 'https://modelcontextprotocol.io/specification/2025-06-18',
+      },
+    ],
+  },
+  {
+    id: 'concept.mcp-server',
+    kind: 'concept',
+    term: { en: 'MCP server' },
+    short: {
+      en: 'The server sits between the AI client and the data or actions of a website. The AI client does not check requests for it, so the server has to verify both who is calling and what they send.',
+    },
+    partial: 'mcp-tools',
+    refs: [
+      {
+        title: 'PortSwigger: MCP server vulnerabilities',
+        url: 'https://portswigger.net/web-security/mcp',
+      },
+      {
+        title: 'MCP specification: 2025-06-18',
+        url: 'https://modelcontextprotocol.io/specification/2025-06-18',
+      },
+    ],
+  },
+  {
+    id: 'concept.mcp-tool',
+    kind: 'concept',
+    match: {
+      langs: ['json', 'bash'],
+      tokens: ['tools/call', 'tools/list'],
+      firstOnly: false,
+    },
+    term: { en: 'MCP tool' },
+    short: {
+      en: 'A tool runs backend code on request, such as a database lookup. It usually shares that code with the website itself, so a weakness in it can be reached through the tool even when no web page triggers it.',
+    },
+    partial: 'mcp-tools',
+    refs: [
+      {
+        title: 'PortSwigger: Vulnerabilities in MCP tools',
+        url: 'https://portswigger.net/web-security/mcp#vulnerabilities-in-mcp-tools',
+      },
+      {
+        title: 'MCP specification: Tools',
+        url: 'https://modelcontextprotocol.io/specification/2025-06-18/server/tools',
+      },
+    ],
+  },
+  {
+    id: 'concept.json-rpc',
+    kind: 'concept',
+    match: {
+      langs: ['json', 'bash'],
+      tokens: ['jsonrpc'],
+      firstOnly: false,
+    },
+    term: { en: 'JSON-RPC 2.0' },
+    short: {
+      en: 'JSON-RPC 2.0 is a general-purpose format from 2010 that MCP adopted rather than invented. Its error codes are standard as well: -32601 means the method does not exist, and -32602 means the parameters were invalid.',
+    },
+    partial: 'json-rpc-2',
+    refs: [
+      {
+        title: 'JSON-RPC 2.0 specification',
+        url: 'https://www.jsonrpc.org/specification',
+      },
+      {
+        title: 'PortSwigger: How MCP servers work',
+        url: 'https://portswigger.net/web-security/mcp#how-mcp-servers-work',
+      },
+    ],
+  },
+  {
+    id: 'concept.mcp-server-vulnerabilities',
+    kind: 'concept',
+    term: { en: 'MCP server vulnerabilities' },
+    short: {
+      en: 'An MCP server vulnerability is any weakness that a directly sent request can reach, from injected tool arguments to weak authentication. The MCP Server Scanner extension for Burp Suite can enumerate a server and send requests to Repeater, and Burp Suite Professional can also scan the server for vulnerabilities.',
+    },
+    partial: 'mcp-server-vulnerabilities',
+    refs: [
+      {
+        title: 'PortSwigger: MCP server vulnerabilities',
+        url: 'https://portswigger.net/web-security/mcp',
+      },
+      {
+        title: 'PortSwigger: Hidden tools are not restricted tools',
+        url: 'https://portswigger.net/web-security/mcp#hidden-tools-are-not-restricted-tools',
+      },
+    ],
+  },
+  {
+    id: 'concept.sql-injection',
+    kind: 'concept',
+    term: { en: 'SQL injection' },
+    short: {
+      en: 'SQL injection has been known since the 1990s and is still one of the most serious web vulnerabilities. Depending on the privileges of the database account, it can bypass a login, read or change any table, or delete records.',
+    },
+    partial: 'sql-injection-union',
+    refs: [
+      {
+        title: 'PortSwigger: SQL injection',
+        url: 'https://portswigger.net/web-security/sql-injection',
+      },
+      {
+        title: 'OWASP: SQL Injection Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html',
+      },
+      {
+        title: 'CWE-89: SQL Injection',
+        url: 'https://cwe.mitre.org/data/definitions/89.html',
+      },
+    ],
+  },
+  {
+    id: 'concept.sql-injection-union',
+    kind: 'concept',
+    term: { en: 'SQL injection UNION attack' },
+    short: {
+      en: 'A UNION attack works only when the response shows the rows returned by the query. If a single text column is available, several values can still be fetched at once by concatenating them, such as a username and a password joined into one string.',
+    },
+    partial: 'sql-injection-union',
+    refs: [
+      {
+        title: 'PortSwigger: SQL injection UNION attacks',
+        url: 'https://portswigger.net/web-security/sql-injection/union-attacks',
+      },
+      {
+        title: 'PortSwigger: SQL injection',
+        url: 'https://portswigger.net/web-security/sql-injection',
+      },
+    ],
+  },
 ]

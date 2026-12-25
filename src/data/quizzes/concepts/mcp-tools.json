@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "q": "What is an MCP server?",
+      "o": [
+        "The AI model that decides which tool the client should call next",
+        "A program that receives MCP messages and does the real work, such as querying a database",
+        "A browser extension that displays answers from an AI assistant on a web page as the user types",
+        "A published standard that describes how large language models are trained"
+      ],
+      "a": 1,
+      "x": "An MCP server is ordinary server-side code behind a standardized interface. It receives requests from an MCP client and runs functionality such as searching products. The AI model sits in the host application, not in the server.",
+      "h": "It is not the AI. Which component receives messages and does the real work, such as querying a database?"
+    },
+    {
+      "q": "Why can a tester call a remote MCP server without an AI assistant?",
+      "o": [
+        "The server checks each request to confirm that an AI model produced it",
+        "MCP servers accept plain HTML form posts from any browser that can reach their endpoint, so no client library is needed",
+        "AI assistants publish their session tokens in public documentation for testers",
+        "A remote MCP server listens for HTTP requests, so any client that can reach the endpoint can send them"
+      ],
+      "a": 3,
+      "x": "A remote MCP server is a web API. Its messages are JSON-RPC objects sent as HTTP POST requests, and nothing about them requires an AI assistant. curl or Burp Repeater can send the same requests.",
+      "h": "Think about the transport. What kind of request does a remote MCP server wait for, and who is allowed to send one?"
+    },
+    {
+      "q": "Which request lists the tools an MCP server offers, including their input schemas?",
+      "o": [
+        "tools/list",
+        "tools/call",
+        "initialize",
+        "prompts/list"
+      ],
+      "a": 0,
+      "x": "tools/list returns every tool with its description and input schema. tools/call runs one tool. initialize starts the handshake on legacy protocol versions, and prompts/list returns prompt templates.",
+      "h": "One method lists the tools and another runs a single tool. Which name suggests listing?"
+    },
+    {
+      "q": "Why do optional tool arguments deserve extra attention when mapping an MCP server?",
+      "o": [
+        "Optional arguments are always ignored by the server that receives them, unless the AI model asks for them",
+        "They must be numbers, which makes injection through them impossible",
+        "The website's own pages may never send them, so they can reach functionality that no page exposes",
+        "The input schema validates them, so they can never reach the backend code"
+      ],
+      "a": 2,
+      "x": "An input schema documents the arguments a tool accepts. It is a parameter list, not a security control. An optional argument that the website never sends may still reach a vulnerable query, so testers should send it themselves.",
+      "h": "The schema describes what a tool accepts. Who says that only the website's own pages may send those arguments?"
+    }
+  ]
+}

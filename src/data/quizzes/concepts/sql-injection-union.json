@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "q": "What makes a SQL query vulnerable to injection?",
+      "o": [
+        "The query returns more than one column to the application",
+        "Untrusted input is pasted into the SQL text, so it can change the structure of the query",
+        "The query reads from a table that has no primary key defined, so rows can be updated or deleted more than once",
+        "The query is executed in response to an HTTP POST request"
+      ],
+      "a": 1,
+      "x": "SQL injection happens when input is incorporated into SQL syntax instead of being handled as data. A single quote in the input can close a quoted string early, and the database parses whatever follows as SQL.",
+      "h": "Think about the difference between data and code. Does the input reach the database as a separate value, or as part of the query text?"
+    },
+    {
+      "q": "A single quote sent as input causes an error. What does that prove?",
+      "o": [
+        "That the database behind the application has a users table",
+        "That the application needs input validation instead of parameterization, because a quote is not valid input",
+        "Nothing on its own. It is a clue that needs a controlled follow-up test",
+        "That the input is used in a SQL query without any doubt at all"
+      ],
+      "a": 2,
+      "x": "An error is a clue, not proof, because plain input validation can also produce an error. Confirm with two inputs that a real SQL interpreter must treat differently, such as Gifts' AND '1'='1'-- and Gifts' AND '1'='2'--.",
+      "h": "Input validation can also reject a quote with an error. Which follow-up would tell a SQL error apart from a validation error?"
+    },
+    {
+      "q": "Which two conditions must a UNION SELECT meet?",
+      "o": [
+        "Both queries must return the same number of columns, with compatible data types",
+        "It must return exactly three columns, and all of them must be numbers, because text columns cannot hold query results",
+        "It must be sent in a GET request, and it must end with a semicolon",
+        "It must read from the same table, and it must be the first query"
+      ],
+      "a": 0,
+      "x": "UNION attaches the rows of a second query to the rows of the first. The database accepts it only if both queries return the same number of columns and corresponding columns have compatible data types. In practice, text must go into a column that already holds text.",
+      "h": "The rows of two queries are appended into one result. What has to match so that the rows line up?"
+    },
+    {
+      "q": "A product listing returns two text fields, name and description. Which injected input can read usernames and passwords from a users table?",
+      "o": [
+        "' UNION SELECT username FROM users--",
+        "' UNION SELECT username, password FROM users--",
+        "' UNION SELECT username, password, description FROM users--",
+        "UNION SELECT users"
+      ],
+      "a": 1,
+      "x": "The original query returns two text columns, so the injected query must also return two. The username and password fit the name and description fields. The comment marker -- removes the leftover quote from the original query.",
+      "h": "Count the text fields in the normal response. How many columns must the second SELECT return, and which two columns hold the credentials?"
+    }
+  ]
+}
