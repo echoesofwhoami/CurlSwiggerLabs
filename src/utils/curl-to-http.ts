@@ -111,61 +111,67 @@ function tokenize(input: string): string[] {
 
     let token = ''
 
-    if (input[i] === '$' && input[i + 1] === '\'') {
-      // $'...' ANSI-C quoting
-      i += 2
+    // A shell word is the concatenation of its adjacent quoted and unquoted
+    // parts, so keep appending until unquoted whitespace or end of input.
+    while (i < n && !/\s/.test(input[i])) {
+      if (input[i] === '$' && input[i + 1] === '\'') {
+        // $'...' ANSI-C quoting
+        i += 2
 
-      while (i < n && input[i] !== '\'') {
-        if (input[i] === '\\' && i + 1 < n) {
-          i++
+        while (i < n && input[i] !== '\'') {
+          if (input[i] === '\\' && i + 1 < n) {
+            i++
 
-          switch (input[i]) {
-            case 'r': token += '\r'
+            switch (input[i]) {
+              case 'r': token += '\r'
 
-              break
-            case 'n': token += '\n'
+                break
+              case 'n': token += '\n'
 
-              break
-            case 't': token += '\t'
+                break
+              case 't': token += '\t'
 
-              break
-            case '0': token += '\0'
+                break
+              case '0': token += '\0'
 
-              break
+                break
 
-            default: token += input[i]
+              default: token += input[i]
+            }
+          } else {
+            token += input[i]
           }
-        } else {
-          token += input[i]
+
+          i++
         }
 
+        i++ // closing '
+      } else if (input[i] === '"') {
         i++
-      }
 
-      i++ // closing '
-    } else if (input[i] === '"') {
-      i++
+        while (i < n && input[i] !== '"') {
+          if (input[i] === '\\' && i + 1 < n) {
+            i++
 
-      while (i < n && input[i] !== '"') {
-        if (input[i] === '\\' && i + 1 < n) {
+            token += input[i]
+          } else token += input[i]
+
           i++
+        }
 
-          token += input[i]
-        } else token += input[i]
-
+        i++ // closing "
+      } else if (input[i] === '\'') {
         i++
+
+        while (i < n && input[i] !== '\'') { token += input[i++] }
+
+        i++ // closing '
+      } else {
+        // unquoted — read until whitespace or the start of a quoted part
+        while (i < n && !/\s/.test(input[i]) && input[i] !== '"' && input[i] !== '\'') {
+          token += input[i++]
+        }
       }
-
-      i++ // closing "
-    } else if (input[i] === '\'') {
-      i++
-
-      while (i < n && input[i] !== '\'') { token += input[i++] }
-
-      i++ // closing '
-    } else {
-      // unquoted — read until whitespace
-      while (i < n && !/\s/.test(input[i])) { token += input[i++] }
     }
 
     tokens.push(token)
