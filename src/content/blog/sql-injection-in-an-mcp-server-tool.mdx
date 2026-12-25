@@ -29,7 +29,7 @@ import CodeSnippet from '@components/mdx/CodeSnippet.astro';
 <PortswiggerDescription />
 
 The browser's shop page does not offer a category filter, but that does not mean the backend has no filtering functionality. The lab exposes an MCP endpoint at `/mcp`, so we can speak JSON-RPC to it directly. The steps below use curl for repeatability; the same requests can be sent in Burp Repeater.
-{/* 
+
 ### Initialize MCP and enumerate tools
 
 MCP requests use JSON-RPC 2.0. Start with `initialize` to negotiate the protocol and learn server capabilities:
@@ -42,11 +42,17 @@ MCP requests use JSON-RPC 2.0. Start with `initialize` to negotiate the protocol
 > `Accept: application/json, text/event-stream` = accept either response format used by MCP over HTTP \
 > `initialize` = begin the MCP session and identify the protocol version and client
 
+Test123
+<CodeSnippet file="sql-injection-in-an-mcp-server-tool/01-initialize.json" />
+
 Then ask which tools are available:
 
 <CodeSnippet file="sql-injection-in-an-mcp-server-tool/02-tools-list.sh" />
 
 The server lists a `list_products` tool with an optional `category` string. The website UI does not expose this argument, but tool schemas are an API contract, not an authorization boundary.
+
+Test123
+<CodeSnippet file="sql-injection-in-an-mcp-server-tool/02-tools-list.json" />
 
 ### Test the category argument
 
@@ -55,6 +61,9 @@ Send a single quote as the category value:
 <CodeSnippet file="sql-injection-in-an-mcp-server-tool/03-quote-test.sh" />
 
 The observed tool result is `Failed to list products` with `isError: true`. That is consistent with the quote breaking the SQL syntax, which gives us a reason to test for injection.
+
+Test123
+<CodeSnippet file="sql-injection-in-an-mcp-server-tool/03-quote-test.json" />
 
 ### Retrieve the administrator's password
 
@@ -70,6 +79,8 @@ The tool returns two text fields for each product, `name` and `description`. We 
 
 The response contains entries for `carlos`, `wiener`, and `administrator`. In the administrator entry, the `description` field contains the password. Use that value in the login request.
 
+<CodeSnippet file="sql-injection-in-an-mcp-server-tool/04-union-query.json" />
+
 ### Log in
 
 Load `/login`, extract the session cookie and hidden CSRF token, then submit the administrator credentials:
@@ -81,6 +92,8 @@ Load `/login`, extract the session cookie and hidden CSRF token, then submit the
 > `csrf` = token copied from the login form \
 > `username` and `password` = administrator credentials recovered by the UNION query
 
+<CodeSnippet file="sql-injection-in-an-mcp-server-tool/05-login.txt" />
+
 A redirect to `/my-account?id=administrator` confirms the login succeeded. The account page shows the lab as solved.
 
 ## Mitigation
@@ -90,4 +103,5 @@ Treat every MCP tool argument as untrusted input. The fact that an AI assistant 
 - Use parameterized SQL queries for all tool arguments. Never concatenate category values into SQL.
 - Validate inputs against the intended category format, while keeping validation as a supplement to parameterization.
 - Return generic errors to clients and keep detailed database errors in server-side logs.
-- Apply authentication and authorization to each tool invocation, and avoid returning sensitive records the caller does not need. */}
+- Apply authentication and authorization to each tool invocation, and avoid returning sensitive records the caller does not need. 
+
