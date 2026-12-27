@@ -18,4 +18,4 @@ At the end of the writeup, I'll explain the developer approach to mitigate these
 
 - https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-bypassing-access-controls-using-email-address-parsing-discrepancies
 
-[WebPentester](https://discord.gg/reYpPRST5) is a web pentest academy, not only these labs. Find me there as @echoes_of_whoami.
+[WebPentester](https://discord.gg/AX6mqWXTf) is a web pentest academy, not only these labs. Find me there as @echoes_of_whoami.

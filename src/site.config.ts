@@ -1,6 +1,6 @@
 export const siteConfig = {
   siteUrl: 'https://curlswiggerlabs.echoesofwhoami.com',
-  discordInviteUrl: 'https://discord.gg/reYpPRST5',
+  discordInviteUrl: 'https://discord.gg/AX6mqWXTf',
   discordServerName: 'WebPentester',
   discordLogo: '/images/winter_echoes.png',
   discordHandle: '@echoes_of_whoami',
