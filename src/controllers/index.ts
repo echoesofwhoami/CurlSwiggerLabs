@@ -6,6 +6,7 @@ import QuizController from './quiz_controller'
 import RequestDiffController from './request_diff_controller'
 import ThemeTweakerController from './theme_tweaker_controller'
 import TooltipController from './tooltip_controller'
+import YouTubeEmbedController from './youtube_embed_controller'
 
 const application = Application.start()
 
@@ -22,3 +23,5 @@ application.register('tooltip', TooltipController)
 application.register('quiz', QuizController)
 
 application.register('theme-tweaker', ThemeTweakerController)
+
+application.register('youtube-embed', YouTubeEmbedController)

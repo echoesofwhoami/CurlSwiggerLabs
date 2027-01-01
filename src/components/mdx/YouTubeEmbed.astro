@@ -1,0 +1,84 @@
+---
+import type { YouTubeEmbedProps as Props } from '@types'
+import '@styles/mdx/YouTubeEmbed.css'
+
+const { url, title = 'YouTube video', caption } = Astro.props
+
+function extractVideoId(input: string): string | null {
+  try {
+    const parsed = new URL(input)
+
+    const host = parsed.hostname.replace(/^www\./, '')
+
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0]
+
+      return id || null
+    }
+
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        return parsed.searchParams.get('v')
+      }
+
+      const parts = parsed.pathname.split('/').filter(Boolean)
+
+      if (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') {
+        return parts[1] || null
+      }
+    }
+
+    return null
+  } catch {
+    return null
+  }
+}
+
+const videoId = extractVideoId(url)
+
+if (!videoId) {
+  throw new Error(`YouTubeEmbed: could not extract a video id from "${url}"`)
+}
+
+const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+
+const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
+---
+
+<figure class="youtube-embed">
+  <div
+    class="youtube-embed-frame"
+    data-controller="youtube-embed"
+    data-youtube-embed-src-value={embedUrl}
+    data-youtube-embed-title-value={title}
+  >
+    <button
+      type="button"
+      class="youtube-embed-play"
+      data-youtube-embed-target="button"
+      data-action="click->youtube-embed#play"
+      aria-label={`Play video: ${title}`}
+    >
+      <img
+        class="youtube-embed-thumb"
+        src={thumbnail}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        width="480"
+        height="360"
+      />
+      <span class="youtube-embed-icon" aria-hidden="true">
+        <svg viewBox="0 0 68 48" width="68" height="48">
+          <path
+            d="M66.52 7.74a8.53 8.53 0 0 0-6-6C55.24 0 34 0 34 0S12.76 0 7.48 1.74a8.53 8.53 0 0 0-6 6C0 13 0 24 0 24s0 11 1.48 16.26a8.53 8.53 0 0 0 6 6C12.76 48 34 48 34 48s21.24 0 26.52-1.74a8.53 8.53 0 0 0 6-6C68 35 68 24 68 24s0-11-1.48-16.26Z"
+            fill="#f00"
+          />
+          <path d="M27 34.5 45 24 27 13.5Z" fill="#fff" />
+        </svg>
+      </span>
+      <span class="youtube-embed-title" data-youtube-embed-target="label">{title}</span>
+    </button>
+  </div>
+  {caption && <figcaption class="youtube-embed-caption">{caption}</figcaption>}
+</figure>

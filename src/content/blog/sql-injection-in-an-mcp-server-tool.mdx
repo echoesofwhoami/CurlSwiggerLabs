@@ -15,6 +15,7 @@ tools: ['curl', 'Burp Suite']
 import CollapsiblePartial from '@components/mdx/CollapsiblePartial.astro';
 import PartialContainer from '@components/mdx/PartialContainer.astro';
 import CodeSnippet from '@components/mdx/CodeSnippet.astro';
+import YouTubeEmbed from '@components/mdx/YouTubeEmbed.astro';
 
 ## Necessary Background Concepts To Solve The Lab
 
@@ -27,6 +28,12 @@ import CodeSnippet from '@components/mdx/CodeSnippet.astro';
 ## Writeup
 
 <PortswiggerDescription />
+
+<YouTubeEmbed
+  url="https://youtu.be/csT-RKqirAI"
+  title="SQL Injection in an MCP Server Tool"
+  caption="Video walkthrough of this lab"
+/>
 
 The browser's shop page does not offer a category filter, but that does not mean the backend has no filtering functionality. The lab exposes an MCP endpoint at `/mcp`, so we can speak JSON-RPC to it directly.
 

@@ -51,6 +51,15 @@ export interface PartialRendererProps {
   partial: string;
 }
 
+export interface YouTubeEmbedProps {
+  /** Watch, share, embed, or shorts URL for the video */
+  url: string;
+  /** Accessible title for the video and iframe */
+  title?: string;
+  /** Optional caption shown below the player */
+  caption?: string;
+}
+
 export interface ExternalLinkProps {
   text: string;
   url: string;

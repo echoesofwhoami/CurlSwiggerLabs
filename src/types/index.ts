@@ -28,6 +28,7 @@ export type {
   PartialRendererProps,
   RequestDiffProps,
   TermProps,
+  YouTubeEmbedProps,
 } from './mdx'
 
 export type { DiscordCtaProps, PostCardProps, PostListProps } from './home'
